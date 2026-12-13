@@ -3778,5 +3778,6 @@ function loop(now) {
   renderSafe(); updateLabels(); adapt(now);
 }
 $('#qual').value = Q.alta ? 'alta' : 'leve'; $('#qual').onchange = e => setQuality(e.target.value === 'alta');
+window.__rdl = { THREE, GS, renderer, scene, camera, controls, Q, poke, renderSafe, get post() { return POST; } };   // diagnóstico
 build().catch(e => fail(e.message));
 </script>
