@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reserva do Lago · Condomínio fechado de lotes em Ituverava-SP</title>
+<meta name="description" content="Reserva do Lago: condomínio fechado com 56 lotes em Ituverava-SP. Passeie pelo condomínio em 3D, veja os lotes disponíveis e fale com a gente pelo WhatsApp.">
+<meta property="og:title" content="Reserva do Lago · Ituverava-SP">
+<meta property="og:description" content="Condomínio fechado com 56 lotes. Passeie em 3D e escolha o seu.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f3a2f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a2f'/%3E%3Cpath d='M14 40c8-6 14-6 18 0s10 6 18 0' stroke='%23e8e2d4' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 30l12-10 12 10' stroke='%23e8e2d4' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fffdf9; --ink:#1c2420; --muted:#5f6a63; --line:rgba(28,36,32,.12);
+  --green:#1f3a2f; --green-2:#2f5d4a; --sand:#e8e2d4; --gold:#b08d57;
+  --ok:#2f8a57; --warn:#c48a1e; --sold:#b4483a;
+  --r:16px; --wrap:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,sans-serif}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.12;margin:0}
+h2{font-size:clamp(28px,4vw,44px)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--gold)}
+.lead{color:var(--muted);font-size:18px;max-width:640px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px Manrope,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.chip:focus-visible,.lot:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn-wa{background:#1f8f55;color:#fff;box-shadow:0 6px 20px rgba(31,143,85,.28)}
+.btn-wa:hover{background:#1a7d4a}
+.btn-light{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4);backdrop-filter:blur(6px)}
+.btn-dark{background:var(--green);color:#fff}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.wa-ico{width:20px;height:20px;flex:none}
+.tag{display:inline-block;font-size:12px;color:var(--muted);background:rgba(28,36,32,.06);padding:3px 10px;border-radius:999px}
+
+/* header */
+header.top{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .25s,box-shadow .25s}
+header.top.solid{background:rgba(246,244,239,.94);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Fraunces,serif;font-size:21px;color:#fff;transition:color .25s}
+.solid .brand{color:var(--green)}
+.brand svg{width:30px;height:30px}
+nav.menu{display:flex;gap:26px}
+nav.menu a{text-decoration:none;color:rgba(255,255,255,.88);font-weight:500;font-size:15px}
+.solid nav.menu a{color:var(--ink)}
+.bar .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media (max-width:860px){nav.menu{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;background:var(--green);overflow:hidden}
+.hero-art{position:absolute;inset:0;opacity:.95}
+.hero-art svg{width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,34,27,.2) 0%,rgba(18,34,27,.1) 40%,rgba(18,34,27,.85) 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;padding-bottom:clamp(40px,8vh,90px);width:100%}
+.hero h1{font-size:clamp(44px,8vw,96px);font-weight:400}
+.hero p.sub{font-size:clamp(17px,2vw,21px);max-width:560px;color:rgba(255,255,255,.9);margin:14px 0 28px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:38px;padding-top:22px;border-top:1px solid rgba(255,255,255,.22)}
+.stats b{display:block;font-family:Fraunces,serif;font-size:30px;font-weight:500;line-height:1.1}
+.stats span{font-size:13px;color:rgba(255,255,255,.75)}
+
+section{padding:clamp(64px,10vw,120px) 0}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:34px}
+.sec-head h2{margin-top:8px}
+
+/* 3D */
+#tour{background:var(--paper);border-block:1px solid var(--line)}
+.viewer{position:relative;border-radius:22px;overflow:hidden;background:#dfe5df;aspect-ratio:16/9;box-shadow:0 30px 60px -30px rgba(28,36,32,.45)}
+.viewer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.viewer .poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(31,58,47,.55),rgba(31,58,47,.92)),var(--green);color:#fff}
+.viewer .poster svg.mini{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.viewer .poster > *:not(svg){position:relative}
+.viewer .poster h3{font-size:clamp(22px,3vw,32px)}
+.viewer .poster p{margin:0;color:rgba(255,255,255,.82);max-width:460px;font-size:15px}
+.viewer-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px;color:var(--muted)}
+@media (max-width:760px){.viewer{aspect-ratio:auto;height:78svh;border-radius:16px}}
+
+/* diferenciais */
+.grid-feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.feat svg{width:34px;height:34px;color:var(--green-2);margin-bottom:16px}
+.feat h3{font-size:22px;margin-bottom:6px}
+.feat p{margin:0;color:var(--muted);font-size:15px}
+.feat small{display:block;margin-top:10px;font-size:12px;color:var(--muted);opacity:.8}
+
+/* lotes */
+#lotes{background:var(--sand)}
+.lots-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+@media (max-width:960px){.lots-layout{grid-template-columns:1fr}}
+.mapbox{position:sticky;top:88px;background:var(--paper);border-radius:20px;padding:16px;border:1px solid var(--line)}
+@media (max-width:960px){.mapbox{position:relative;top:0}}
+@media (min-width:961px){.lot-list{max-height:calc(100vh - 220px);overflow:auto;padding:2px 6px 2px 2px;scrollbar-width:thin}}
+.mapbox svg{width:100%;height:auto;max-height:72vh;margin:0 auto}
+.mapbox .lotp{cursor:pointer;stroke:#fff;stroke-width:.5;transition:opacity .15s}
+.mapbox .lotp:hover,.mapbox .lotp.on{stroke:var(--ink);stroke-width:1.3}
+.mapbox .lotp.dim{opacity:.22}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:10px;justify-content:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font:600 14px Manrope,sans-serif;cursor:pointer;color:var(--ink);min-height:40px}
+.chip[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.chip .n{opacity:.65;font-weight:500;margin-left:4px}
+.search{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font:500 14px Manrope,sans-serif;background:var(--paper)}
+.lot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lot{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.lot:hover,.lot.on{border-color:var(--green-2);box-shadow:0 10px 24px -14px rgba(28,36,32,.5)}
+.lot .top{display:flex;justify-content:space-between;align-items:center}
+.lot h3{font-size:20px}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(47,138,87,.12);color:var(--ok)}
+.pill.reservado{background:rgba(196,138,30,.14);color:var(--warn)}
+.pill.vendido{background:rgba(180,72,58,.12);color:var(--sold)}
+.lot dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}
+.lot dt{color:var(--muted)} .lot dd{margin:0;font-weight:600;text-align:right}
+.lot .acts{display:flex;gap:8px;margin-top:4px}
+.lot .acts a,.lot .acts button{flex:1;min-height:40px;padding:0 10px;font-size:13px;justify-content:center}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+@media (max-width:560px){.lot-list{grid-template-columns:1fr 1fr;gap:10px}.lot{padding:12px;gap:6px}.lot h3{font-size:17px}.lot .top{flex-direction:column;align-items:flex-start;gap:4px}.lot dl{grid-template-columns:1fr;font-size:13px}.lot dd{text-align:left;margin-bottom:4px}.lot .acts{flex-direction:column}.mapbox svg{max-height:60vh}}
+
+/* local */
+.loc{display:grid;grid-template-columns:1fr 1.3fr;gap:28px;align-items:stretch}
+@media (max-width:860px){.loc{grid-template-columns:1fr}}
+.loc iframe{width:100%;height:100%;min-height:360px;border:0;border-radius:20px;background:#ddd}
+.loc ul{padding:0;margin:20px 0 0;list-style:none}
+.loc li{padding:12px 0;border-bottom:1px solid var(--line)}
+
+/* cta */
+.cta{background:var(--green);color:#fff;text-align:center}
+.cta p{color:rgba(255,255,255,.82);max-width:560px;margin:14px auto 28px;font-size:18px}
+footer{background:#14241d;color:rgba(255,255,255,.7);font-size:13px;padding:36px 0 100px}
+footer p{max-width:860px;margin:6px 0}
+.fab{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#1f8f55;color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.fab svg{width:30px;height:30px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.9 2.9 4.6 4 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#inicio" aria-label="Reserva do Lago, início">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1f3a2f"/><path d="M14 40c8-6 14-6 18 0s10 6 18 0" stroke="#e8e2d4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M20 30l12-10 12 10" stroke="#e8e2d4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Reserva do Lago
+    </a>
+    <nav class="menu" aria-label="Seções">
+      <a href="#tour">Tour 3D</a><a href="#condominio">O condomínio</a><a href="#lotes">Lotes</a><a href="#local">Localização</a>
+    </nav>
+    <a class="btn btn-wa js-wa" href="#" target="_blank" rel="noopener"><svg class="wa-ico"><use href="#wa"/></svg>WhatsApp</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio" style="padding:0">
+  <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="eyebrow">Ituverava · SP</span>
+    <h1>Reserva do Lago</h1>
+    <p class="sub">Condomínio fechado de lotes, com muro e portaria. Passeie pelo condomínio em 3D, escolha o seu lote e fale direto com a gente.</p>
+    <div class="ctas">
+      <a class="btn btn-wa js-wa" href="#" target="_blank" rel="noopener"><svg class="wa-ico"><use href="#wa"/></svg>Quero saber mais</a>
+      <a class="btn btn-light" href="#tour">Explorar em 3D</a>
+    </div>
+    <div class="stats">
+      <div><b id="st-lotes">56</b><span>lotes</span></div>
+      <div><b id="st-disp">56</b><span>disponíveis</span></div>
+      <div><b id="st-area">–</b><span>área dos lotes</span></div>
+      <div><b>4</b><span>quadras</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="tour">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow">Tour 3D</span><h2>Ande pelas ruas antes de comprar</h2></div>
+      <p class="lead" style="margin:0">Gire, aproxime e clique em qualquer lote para ver área, frente e orientação. Dez lotes mostram casas de exemplo.</p>
+    </div>
+    <div class="viewer" id="viewer">
+      <div class="poster" id="poster">
+        <svg class="mini" id="mini-art" aria-hidden="true"></svg>
+        <h3>O condomínio inteiro em 3D</h3>
+        <p>Carrega cerca de 80 MB. No celular, prefira o Wi-Fi.</p>
+        <button class="btn btn-wa" id="load3d" type="button" style="background:#fff;color:var(--green);box-shadow:none">Abrir o 3D aqui</button>
+      </div>
+    </div>
+    <div class="viewer-foot">
+      <span><span class="tag">Imagens ilustrativas</span> Casas, jardins, portaria e vegetação são sugestões; lotes, ruas e áreas seguem o projeto urbanístico.</span>
+      <a href="3d/" target="_blank" rel="noopener">Abrir em tela cheia ↗</a>
+    </div>
+  </div>
+</section>
+
+<section id="condominio">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow">O condomínio</span><h2>Tranquilidade de condomínio fechado</h2></div>
+    </div>
+    <div class="grid-feat">
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11"/><path d="M9 21v-6h6v6"/></svg>
+        <h3>Muro e portaria</h3><p>Todo o loteamento é cercado por muro, com portaria na entrada pela avenida.</p><small>Desenho da portaria ilustrativo.</small>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 21 9 3M20 21 15 3M12 5v2M12 11v2M12 17v2"/></svg>
+        <h3>Ruas de 14 metros</h3><p>Pista de 9 m e calçadas de 2,5 m em cada lado, conforme o projeto.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22V12"/><path d="M12 12c-4 0-7-3-7-7 4 0 7 3 7 7zM12 14c3 0 6-2.5 6-6-3.5 0-6 2.5-6 6z"/></svg>
+        <h3>Lazer e áreas verdes</h3><p>Dois sistemas de lazer e duas áreas verdes dentro do projeto.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 16c3-2 5-2 7 0s4 2 7 0 4-2 6 0"/><path d="M2 20c3-2 5-2 7 0s4 2 7 0 4-2 6 0"/><circle cx="16" cy="7" r="3"/></svg>
+        <h3>Perto do lago</h3><p>Localização junto ao lago de Ituverava, com avenida da beira do lago prevista.</p><small>Execução da avenida a confirmar.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lotes">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow">Lotes</span><h2>Escolha o seu lote</h2></div>
+      <p class="lead" style="margin:0">Toque no mapa ou na lista. Área conforme o projeto urbanístico; frente e orientação calculadas do desenho.</p>
+    </div>
+    <div class="lots-layout">
+      <div class="mapbox">
+        <svg id="planta" role="img" aria-label="Mapa dos lotes do Reserva do Lago"></svg>
+        <div class="legend"><span><i style="background:var(--ok)"></i>Disponível</span><span><i style="background:var(--warn)"></i>Reservado</span><span><i style="background:var(--sold)"></i>Vendido</span><span><i style="background:#9cbf8d"></i>Lazer e área verde</span></div>
+      </div>
+      <div>
+        <div class="filters" role="group" aria-label="Filtrar lotes">
+          <button class="chip" data-f="todos" aria-pressed="true">Todos<span class="n" id="n-todos"></span></button>
+          <button class="chip" data-f="disponivel" aria-pressed="false">Disponíveis<span class="n" id="n-disponivel"></span></button>
+          <button class="chip" data-f="reservado" aria-pressed="false">Reservados<span class="n" id="n-reservado"></span></button>
+          <button class="chip" data-f="vendido" aria-pressed="false">Vendidos<span class="n" id="n-vendido"></span></button>
+          <label class="sr" for="busca">Buscar lote</label>
+          <input class="search" id="busca" type="search" placeholder="Buscar, ex.: C-12" inputmode="text" autocomplete="off">
+        </div>
+        <div class="lot-list" id="lot-list" aria-live="polite"></div>
+        <p class="note">Valores sob consulta. Status atualizado pela equipe de vendas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="local">
+  <div class="wrap loc">
+    <div>
+      <span class="eyebrow">Localização</span>
+      <h2>Ituverava, interior de São Paulo</h2>
+      <ul>
+        <li><b>Reserva do Lago</b><br><span style="color:var(--muted)">Ituverava · SP</span></li>
+        <li><a href="https://www.openstreetmap.org/?mlat=-20.3470&amp;mlon=-47.7886#map=16/-20.3470/-47.7886" target="_blank" rel="noopener">Ver no mapa ↗</a></li>
+      </ul>
+      <p style="margin-top:24px"><a class="btn btn-wa js-wa" href="#" target="_blank" rel="noopener"><svg class="wa-ico"><use href="#wa"/></svg>Agendar uma visita</a></p>
+    </div>
+    <iframe title="Mapa da localização do Reserva do Lago" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-47.7986%2C-20.3540%2C-47.7786%2C-20.3400&amp;layer=mapnik&amp;marker=-20.3470%2C-47.7886"></iframe>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Seu lote no Reserva do Lago</h2>
+    <p>Fale com a equipe de vendas: valores, condições e visita ao terreno.</p>
+    <a class="btn btn-wa js-wa" href="#" target="_blank" rel="noopener"><svg class="wa-ico"><use href="#wa"/></svg>(16) 98123-0009</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:#fff">Reserva do Lago</b> · Ituverava - SP</p>
+    <p>Imagens, casas, jardins, portaria e vegetação do tour 3D são ilustrativos e não substituem o projeto aprovado, as medidas oficiais nem o memorial descritivo. Áreas dos lotes conforme o projeto urbanístico; frente, orientação e altitude são calculadas a partir do desenho e do relevo. Entorno: imagem CBERS-4A do INPE.</p>
+  </div>
+</footer>
+
+<a class="fab js-wa" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg><use href="#wa"/></svg></a>
+
+<script src="dados.js"></script>
+<script src="lotes.js"></script>
+<script src="planta.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const NUM = (CONFIG.whatsapp || '').replace(/\D/g, '');
+  const wa = msg => 'https://wa.me/' + NUM + '?text=' + encodeURIComponent(msg);
+  const STATUS = { disponivel: 'Disponível', reservado: 'Reservado', vendido: 'Vendido' };
+  const COR = { disponivel: '#2f8a57', reservado: '#c48a1e', vendido: '#b4483a' };
+  const FACE = { N: 'Norte', NE: 'Nordeste', L: 'Leste', SE: 'Sudeste', S: 'Sul', SO: 'Sudoeste', O: 'Oeste', NO: 'Noroeste' };
+  const st = id => (LOTES[id] && STATUS[LOTES[id].status]) ? LOTES[id].status : 'disponivel';
+  const preco = id => (LOTES[id] && LOTES[id].preco) || CONFIG.precoPadrao;
+  const num = s => parseFloat(String(s).replace('.', '').replace(',', '.'));
+  const fmt = (v, d = 2) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const L = window.LOTES_PROJETO;
+
+  document.querySelectorAll('.js-wa').forEach(a => a.href = wa(`Olá! Vi o site do ${CONFIG.nome} (${CONFIG.cidade}) e quero saber mais sobre os lotes.`));
+
+  // header
+  const top = $('#top'); const onScroll = () => top.classList.toggle('solid', scrollY > 40); addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // números
+  const counts = { todos: L.length, disponivel: 0, reservado: 0, vendido: 0 }; L.forEach(l => counts[st(l.id)]++);
+  Object.keys(counts).forEach(k => { const e = $('#n-' + k); if (e) e.textContent = counts[k]; });
+  $('#st-disp').textContent = counts.disponivel;
+  const areas = L.map(l => num(l.a)); $('#st-area').textContent = Math.round(Math.min(...areas)) + '–' + Math.floor(Math.max(...areas)) + ' m²';
+
+  // planta (SVG do projeto)
+  const P = window.PLANTA, NS = 'http://www.w3.org/2000/svg';
+  function drawPlan(svg, opt) {
+    svg.setAttribute('viewBox', P.vb.join(' ')); svg.setAttribute('preserveAspectRatio', opt.fit || 'xMidYMid meet');
+    const add = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+    P.areas.forEach(a => { if (/REMANESCENTE/.test(a.n)) return; add('path', { d: a.d, fill: /INSTITUCIONAL/.test(a.n) ? opt.inst : opt.verde, 'fill-rule': 'evenodd' }); });
+    add('path', { d: P.pista, fill: opt.rua, 'fill-rule': 'evenodd' });
+    const m = {};
+    L.forEach(l => { m[l.id] = add('path', { d: P.lots[l.id], fill: opt.lot ? opt.lot(l.id) : COR[st(l.id)], stroke: opt.stroke || '#fff', 'stroke-width': opt.sw || .5 }); });
+    return m;
+  }
+  const heroSvg = document.createElementNS(NS, 'svg'); $('#hero-art').appendChild(heroSvg);
+  drawPlan(heroSvg, { fit: 'xMidYMid slice', rua: 'rgba(232,226,212,.18)', verde: 'rgba(156,191,141,.22)', inst: 'rgba(232,226,212,.1)', lot: () => 'rgba(232,226,212,.10)', stroke: 'rgba(232,226,212,.35)', sw: .4 });
+  heroSvg.setAttribute('style', 'transform:scale(1.25) rotate(-8deg);transform-origin:60% 45%');
+  drawPlan($('#mini-art'), { fit: 'xMidYMid slice', rua: 'rgba(255,255,255,.25)', verde: 'rgba(156,191,141,.25)', inst: 'rgba(255,255,255,.1)', lot: () => 'rgba(255,255,255,.08)', stroke: 'rgba(255,255,255,.4)', sw: .4 });
+
+  const plan = $('#planta');
+  const meshes = drawPlan(plan, { rua: '#d9d4c7', verde: '#9cbf8d', inst: '#e6dcc6' });
+  P.ql.forEach(([q, x, y]) => { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', 'middle'); t.setAttribute('style', 'font:700 8px Manrope,sans-serif;fill:#1c2420;stroke:#fffdf9;stroke-width:2.5px;paint-order:stroke;pointer-events:none'); t.textContent = 'Quadra ' + q; plan.appendChild(t); });
+  Object.entries(meshes).forEach(([id, p]) => {
+    p.classList.add('lotp'); p.setAttribute('tabindex', '-1');
+    const t = document.createElementNS(NS, 'title'); t.textContent = 'Lote ' + id + ' · ' + STATUS[st(id)]; p.appendChild(t);
+    p.addEventListener('click', () => focusLot(id, true));
+  });
+
+  // lista
+  let filtro = 'todos', busca = '';
+  const list = $('#lot-list');
+  function card(l) {
+    const s = st(l.id), el = document.createElement('article');
+    el.className = 'lot'; el.id = 'lote-' + l.id; el.tabIndex = 0;
+    el.innerHTML = `<div class="top"><h3></h3><span class="pill ${s}"></span></div>
+      <dl><dt>Área</dt><dd class="a"></dd><dt>Frente</dt><dd class="f"></dd><dt>Frente para</dt><dd class="o"></dd><dt>Valor</dt><dd class="p"></dd></dl>
+      <div class="acts"><button class="btn btn-ghost v3d" type="button">Ver no 3D</button>${s === 'vendido' ? '' : '<a class="btn btn-wa wa" target="_blank" rel="noopener">Interesse</a>'}</div>`;
+    el.querySelector('h3').textContent = 'Lote ' + l.id;
+    el.querySelector('.pill').textContent = STATUS[s];
+    el.querySelector('.a').textContent = l.a + ' m²';
+    el.querySelector('.f').textContent = fmt(l.f) + ' m';
+    el.querySelector('.o').textContent = FACE[l.o] || '–';
+    el.querySelector('.p').textContent = preco(l.id);
+    const w = el.querySelector('.wa'); if (w) w.href = wa(`Olá! Tenho interesse no Lote ${l.n} da Quadra ${l.q} (${l.a} m²) do ${CONFIG.nome}, em ${CONFIG.cidade}. Pode me passar valores e condições?`);
+    el.querySelector('.v3d').addEventListener('click', e => { e.stopPropagation(); open3D(l.id); });
+    el.addEventListener('click', e => { if (!e.target.closest('a')) focusLot(l.id, false); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === el) focusLot(l.id, false); });
+    return el;
+  }
+  function render() {
+    list.replaceChildren();
+    const q = busca.trim().toUpperCase().replace(/\s+/g, '');
+    L.forEach(l => {
+      const ok = (filtro === 'todos' || st(l.id) === filtro) && (!q || l.id.replace('-', '').includes(q.replace('-', '')) || l.id.includes(q));
+      meshes[l.id].classList.toggle('dim', !ok);
+      if (ok) list.appendChild(card(l));
+    });
+    if (!list.children.length) list.innerHTML = '<p class="note">Nenhum lote com esse filtro.</p>';
+  }
+  document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    filtro = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render();
+  }));
+  $('#busca').addEventListener('input', e => { busca = e.target.value; render(); });
+  function focusLot(id, scroll) {
+    document.querySelectorAll('.lot.on,.lotp.on').forEach(e => e.classList.remove('on'));
+    meshes[id] && meshes[id].classList.add('on');
+    const c = document.getElementById('lote-' + id);
+    if (c) { c.classList.add('on'); if (scroll) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+  render();
+
+  // 3D sob demanda
+  let frame = null;
+  function open3D(id) {
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.title = 'Tour 3D do Reserva do Lago'; frame.allow = 'fullscreen; xr-spatial-tracking'; frame.allowFullscreen = true;
+      frame.src = '3d/' + (id ? '#' + encodeURIComponent(id) : '');
+      $('#viewer').appendChild(frame); $('#poster').remove();
+    } else if (id) frame.contentWindow.location.hash = encodeURIComponent(id);
+    if (id) $('#tour').scrollIntoView({ behavior: 'smooth' });
+  }
+  $('#load3d').addEventListener('click', () => open3D());
+  // computador com tela grande: abre sozinho quando o visitante chega no tour
+  if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); open3D(); } }, { rootMargin: '200px' });
+    io.observe($('#viewer'));
+  }
+})();
+</script>
+</body>
+</html>
