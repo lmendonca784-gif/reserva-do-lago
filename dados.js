@@ -8,7 +8,7 @@ const CONFIG = {
   cidade: "Ituverava - SP",
   whatsapp: "5516981230009",
   precoPadrao: "Sob consulta",
-  casasExemplo: ["A-01", "B-05", "C-12", "D-01", "A-03", "B-01", "C-14", "B-04", "B-06", "C-13"]   // lotes que mostram uma casa ilustrativa no 3D
+  casasExemplo: ["A-01", "B-05", "C-12", "A-03", "B-01", "C-14", "B-04", "B-06", "C-13"]   // lotes que mostram uma casa ilustrativa no 3D
 };
 const LOTES = {
 };

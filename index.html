@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reserva do Lago · Condomínio fechado de lotes em Ituverava-SP</title>
-<meta name="description" content="Reserva do Lago: condomínio fechado com 56 lotes em Ituverava-SP. Passeie pelo condomínio em 3D, veja os lotes disponíveis e fale com a gente pelo WhatsApp.">
+<meta name="description" content="Reserva do Lago: condomínio fechado com 54 lotes e área de lazer em Ituverava-SP. Passeie pelo condomínio em 3D, veja os lotes disponíveis e fale com a gente pelo WhatsApp.">
 <meta property="og:title" content="Reserva do Lago · Ituverava-SP">
-<meta property="og:description" content="Condomínio fechado com 56 lotes. Passeie em 3D e escolha o seu.">
+<meta property="og:description" content="Condomínio fechado com 54 lotes e área de lazer. Passeie em 3D e escolha o seu.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1f3a2f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a2f'/%3E%3Cpath d='M14 40c8-6 14-6 18 0s10 6 18 0' stroke='%23e8e2d4' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 30l12-10 12 10' stroke='%23e8e2d4' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -172,10 +172,10 @@ footer p{max-width:860px;margin:6px 0}
       <a class="btn btn-light" href="#tour">Explorar em 3D</a>
     </div>
     <div class="stats">
-      <div><b id="st-lotes">56</b><span>lotes</span></div>
-      <div><b id="st-disp">56</b><span>disponíveis</span></div>
+      <div><b id="st-lotes">54</b><span>lotes</span></div>
+      <div><b id="st-disp">54</b><span>disponíveis</span></div>
       <div><b id="st-area">–</b><span>área dos lotes</span></div>
-      <div><b>4</b><span>quadras</span></div>
+      <div><b>1</b><span>área de lazer</span></div>
     </div>
   </div>
 </section>
@@ -184,7 +184,7 @@ footer p{max-width:860px;margin:6px 0}
   <div class="wrap">
     <div class="sec-head">
       <div><span class="eyebrow">Tour 3D</span><h2>Ande pelas ruas antes de comprar</h2></div>
-      <p class="lead" style="margin:0">Gire, aproxime e clique em qualquer lote para ver área, frente e orientação. Dez lotes mostram casas de exemplo.</p>
+      <p class="lead" style="margin:0">Gire, aproxime e clique em qualquer lote para ver área, frente e orientação. Nove lotes mostram casas de exemplo e a quadra D vira a área de lazer.</p>
     </div>
     <div class="viewer" id="viewer">
       <div class="poster" id="poster">
@@ -217,7 +217,7 @@ footer p{max-width:860px;margin:6px 0}
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22V12"/><path d="M12 12c-4 0-7-3-7-7 4 0 7 3 7 7zM12 14c3 0 6-2.5 6-6-3.5 0-6 2.5-6 6z"/></svg>
-        <h3>Lazer e áreas verdes</h3><p>Dois sistemas de lazer e duas áreas verdes dentro do projeto.</p>
+        <h3>Área de lazer</h3><p>Salão de festas, parquinho para as crianças e quadra de futsal com basquete, além de dois sistemas de lazer e duas áreas verdes.</p><small>Salão, parquinho e quadra ilustrativos, projeto a definir.</small>
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 16c3-2 5-2 7 0s4 2 7 0 4-2 6 0"/><path d="M2 20c3-2 5-2 7 0s4 2 7 0 4-2 6 0"/><circle cx="16" cy="7" r="3"/></svg>
@@ -312,7 +312,7 @@ footer p{max-width:860px;margin:6px 0}
   // números
   const counts = { todos: L.length, disponivel: 0, reservado: 0, vendido: 0 }; L.forEach(l => counts[st(l.id)]++);
   Object.keys(counts).forEach(k => { const e = $('#n-' + k); if (e) e.textContent = counts[k]; });
-  $('#st-disp').textContent = counts.disponivel;
+  $('#st-disp').textContent = counts.disponivel; $('#st-lotes').textContent = L.length;
   const areas = L.map(l => num(l.a)); $('#st-area').textContent = Math.round(Math.min(...areas)) + '–' + Math.floor(Math.max(...areas)) + ' m²';
 
   // planta (SVG do projeto)
@@ -333,7 +333,7 @@ footer p{max-width:860px;margin:6px 0}
 
   const plan = $('#planta');
   const meshes = drawPlan(plan, { rua: '#d9d4c7', verde: '#9cbf8d', inst: '#e6dcc6' });
-  P.ql.forEach(([q, x, y]) => { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', 'middle'); t.setAttribute('style', 'font:700 8px Manrope,sans-serif;fill:#1c2420;stroke:#fffdf9;stroke-width:2.5px;paint-order:stroke;pointer-events:none'); t.textContent = 'Quadra ' + q; plan.appendChild(t); });
+  P.ql.forEach(([q, x, y]) => { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', 'middle'); t.setAttribute('style', 'font:700 8px Manrope,sans-serif;fill:#1c2420;stroke:#fffdf9;stroke-width:2.5px;paint-order:stroke;pointer-events:none'); t.textContent = q.length > 1 ? 'Área de lazer' : 'Quadra ' + q; plan.appendChild(t); });
   Object.entries(meshes).forEach(([id, p]) => {
     p.classList.add('lotp'); p.setAttribute('tabindex', '-1');
     const t = document.createElementNS(NS, 'title'); t.textContent = 'Lote ' + id + ' · ' + STATUS[st(id)]; p.appendChild(t);
