@@ -170,6 +170,38 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
   #sun select{padding:4px 2px}
   #qual{max-width:96px}
 }
+/* v53: celular limpo. Uma barra fina em cima (nome + busca + filtro + avisos), uma barra de ícones embaixo, o resto abre quando tocado */
+.mob,#m-hint,#views #v-sol,#card #c-more{display:none}
+@media (max-width:760px){
+  #top{align-items:center;gap:6px}
+  #brand{padding:8px 12px;margin-right:auto}#brand p{display:none}#brand h1{font-size:16px}
+  #top .mob{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:12px;color:var(--fg);cursor:pointer}
+  #top .mob svg{width:20px;height:20px}
+  body.m-f #m-filt,body.m-s #m-find,body.m-i #m-info{background:#1f3d2e;color:#fff}
+  #filters,#search{display:none}
+  body.m-f #filters{display:flex;order:5}
+  body.m-s #search{display:flex;order:4;width:100%;margin:0}body.m-s #search input{flex:1;width:auto;font-size:16px}
+  #seal{display:none}
+  body.m-i #seal{display:block;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px}
+  #compass{display:none}
+  #sun{display:none}
+  body.m-sun #sun{display:flex}
+  #bottom{right:8px;max-width:none}
+  #views{padding:4px;gap:0;border-radius:16px;width:100%;box-sizing:border-box;overflow:visible}
+  #views button{flex:1 1 0;min-width:0}
+  #views button{padding:6px 2px 5px;font-size:10px;gap:2px;border-radius:12px}
+  #views button svg{width:20px;height:20px}
+  #views #v-sol{display:flex}
+  body.m-sun #v-sol{background:#1f3d2e;color:#fff}
+  #card{max-height:72%;padding:12px 14px;gap:8px}
+  #card h2{font-size:22px}
+  #card .fact small{display:none}
+  #card:not(.full) .fact:nth-child(n+3),#card:not(.full) .price,#card:not(.full) .row2,#card:not(.full) .note,#card:not(.full) #c-tour{display:none!important}
+  #card #c-more{display:block;border:0;background:transparent;color:var(--fg);font-weight:700;font-size:13px;padding:4px;text-decoration:underline;text-underline-offset:3px}
+  body.card-on #bottom,body.card-on #m-hint{display:none!important}
+  #m-hint{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);padding:8px 14px;font-size:12.5px;font-weight:700;border-radius:999px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .5s}
+  #m-hint.on{opacity:1}
+}
 @media (max-width: 359px){ .sun-t span{display:none} #views button span{font-size:9.5px} }
 @media (prefers-reduced-motion: reduce){ #loading{transition:none} }
 </style>
@@ -178,6 +210,7 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
   <canvas id="c" tabindex="0" aria-label="Mapa 3D do loteamento Reserva do Lago"></canvas>
   <div id="labels"></div>
   <div id="tip" class="glass" hidden></div>
+  <div id="m-hint" class="glass" aria-hidden="true">Toque num lote para ver área, valor e WhatsApp</div>
 
   <div id="top">
     <div id="brand" class="glass"><h1>Reserva do Lago</h1><p>Ituverava · SP · 54 lotes de 250 a 573 m² · área de lazer</p></div>
@@ -187,6 +220,7 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
       <button class="chip" data-f="reservado" aria-pressed="false"><span class="dot" style="background:var(--warn)"></span>Reservados <span class="n" id="n-reservado"></span></button>
       <button class="chip" data-f="vendido" aria-pressed="false"><span class="dot" style="background:var(--sold)"></span>Vendidos <span class="n" id="n-vendido"></span></button>
     </div>
+    <button id="m-find" class="glass mob" type="button" aria-label="Buscar lote"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><button id="m-filt" class="glass mob" type="button" aria-label="Filtrar lotes por situação"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button id="m-info" class="glass mob" type="button" aria-label="Avisos e créditos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
     <form id="search" class="glass" autocomplete="off"><input id="q" placeholder="Lote, ex.: C-12" aria-label="Buscar lote"><button type="submit">Ir</button></form>
   </div>
 
@@ -204,6 +238,7 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
     <div class="price"><span class="eyebrow">Valor</span><b id="c-preco"></b></div>
     <div class="actions">
       <a class="btn primary" id="c-wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Quero este lote pelo WhatsApp</a>
+      <button class="btn mob" id="c-more" type="button" aria-expanded="false">Mais detalhes</button>
       <div class="row2"><button class="btn" id="c-fp">Ver de dentro do lote</button><button class="btn" id="c-copy">Copiar link do lote</button></div>
       <button class="btn" id="c-tour" hidden>Tour por dentro da casa</button>
     </div>
@@ -225,6 +260,7 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
       <button id="v-topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Planta</span></button>
       <button id="v-entrada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-8h6v8"/></svg><span>Portaria</span></button>
       <button id="v-praca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6"/><path d="M12 15c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg><span>Praça</span></button>
+      <button id="v-sol" class="mob" type="button" aria-label="Horário e sol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="v-sol-h">09:30</span></button>
       <button id="gsbtn" hidden aria-pressed="true">Visual realista</button>
     </div>
     <div id="sun" class="glass">
@@ -366,6 +402,8 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.3, 24000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
+let dragging = false; controls.addEventListener('start', () => { dragging = true; }); controls.addEventListener('end', () => { dragging = false; setTimeout(() => typeof poke === 'function' && poke(300), 0); });
+const MOBUI = () => innerWidth <= 760;   // v53: interface limpa do celular (mesmo corte do CSS)
 controls.maxPolarAngle = 1.48; controls.minDistance = 12; controls.maxDistance = 1800;
 controls.screenSpacePanning = false; controls.zoomToCursor = true;
 
@@ -376,7 +414,7 @@ const hemi = new THREE.HemisphereLight(0xdfe9f3, 0x5b5140, 0.55); scene.add(hemi
 // v15: luz do céu que vem de cima (zênite), sem sombra: o céu ilumina o chão, os telhados e o alto das copas; parede vertical não recebe (razão sol/sombra da fachada e cor da parede ao sol iguais à v14)
 const skyFill = new THREE.DirectionalLight(0xdfe9f3, 0); skyFill.position.set(0, 1, 0); scene.add(skyFill);
 const sunL = new THREE.DirectionalLight(0xfff1dc, 3.2); sunL.castShadow = true;
-let SM = Q.alta ? (isMobile ? 2048 : 4096) : 2048; sunL.shadow.mapSize.set(SM, SM);
+let SM = Q.alta ? 4096 : isMobile ? 1024 : 2048;   // v53: sombra de 1024 no celular sunL.shadow.mapSize.set(SM, SM);
 Object.assign(sunL.shadow.camera, { left: -330, right: 330, top: 330, bottom: -330, near: 10, far: 2200 });
 sunL.shadow.camera.updateProjectionMatrix(); sunL.shadow.bias = -0.0002; sunL.shadow.normalBias = 0.05;
 sunL.shadow.camera.layers.enable(1);   // camada 1: só projeta sombra (copa de longe por trás da copa de perto)
@@ -412,7 +450,7 @@ let envTimer = 0; const SUN = { alt: 1, az: 0, dir: new THREE.Vector3(0, 1, 0), 
 function setSun() {
   const h = +$('#hora').value, m = +$('#mes').value;
   const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
-  $('#hora-o').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  $('#hora-o').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); { const vs = $('#v-sol-h'); if (vs) vs.textContent = $('#hora-o').textContent; }
   const sp = sunPos(Date.UTC(2026, m, 21, hh + 3, mm)), alt = sp.alt, az = sp.az + CONV;   // azimute no norte da quadrícula (o do DWG)
   SUN.alt = alt; SUN.az = az;
   const dir = new THREE.Vector3(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt));
@@ -3315,7 +3353,7 @@ function c46PlantGeo() {
       P.push(-w, y, z, w, y, z); N.push(0, z, -y, 0, z, -y); U.push(0, s, 1, s); if (i < S) { const k = i * 2; I.push(k, k + 1, k + 3, k, k + 3, k + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; })();
   const flower = (() => { const g1 = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), g2 = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2 + 0.5).rotateY(1.1); return mergeGeometries([g1, g2]); })();
-  const tree = card(LOWGPU ? 170 : 260, 0.18, 52), treeCore = new THREE.IcosahedronGeometry(0.6, 1);   // v52: casca de folhas para as copas das árvores do splat
+  const tree = card(isMobile ? 90 : LOWGPU ? 170 : 260, isMobile ? 0.23 : 0.18, 52), treeCore = new THREE.IcosahedronGeometry(0.6, 1);   // v52: casca de folhas para as copas das árvores do splat
   return (C46.geo = { blob: C46.blobS, leaf, trunk, pot, shell, core, blade, flower, T, tree, treeCore });
 }
 function c50Tex() {   // atlas 2×2 de raminhos de folhas + fronde de palmeira + flor (alfa), tons claros: a cor de cada planta vem da instância
@@ -3473,6 +3511,7 @@ function lotPx(L, w, h) {   // largura aproximada do lote na tela (px): raiz da 
 }
 function updateLabels() {
   const w = canvas.clientWidth, h = canvas.clientHeight, d = camera.position.distanceTo(controls.target);
+  if (MOBUI() && (dragging || fpMode)) { labels.forEach(L => { L.el.style.display = 'none'; if (L.ld) L.ld.style.display = 'none'; }); lastCam.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); return; }   // v53: celular limpo enquanto o dedo mexe
   const moved = !lastCam.equals(camera.matrixWorld); if (moved) { lastCam.copy(camera.matrixWorld); hideTip(); }
   const now = performance.now(), doOcc = now - occT > (moved ? 120 : 500); if (doOcc) occT = now;
   const agl = camera.position.y - surfH(camera.position.x, -camera.position.z), low = agl < 5, cand = [];   // altura da câmera sobre o chão desenhado
@@ -3486,12 +3525,15 @@ function updateLabels() {
     if (vis && doOcc) L.occ = occluded(L) && !(L.q && !occluded(L, 3));
     if (vis && !L.occ) cand.push({ L, sx, sy, dist }); else { L.el.style.display = 'none'; if (L.ld) L.ld.style.display = 'none'; }
   });
+  if (MOBUI() && !plan) { let na = 0; for (let i = cand.length - 1; i >= 0; i--) { const c = cand[i], L = c.L; if (L.cls === 'rua' || L.cls === 'rn') { cand.splice(i, 1); L.el.style.display = 'none'; if (L.ld) L.ld.style.display = 'none'; } }
+    cand.sort((a, b) => Math.hypot(a.sx - w / 2, a.sy - h * 0.45) - Math.hypot(b.sx - w / 2, b.sy - h * 0.45));
+    for (let i = 0; i < cand.length; i++) { const L = cand[i].L; if (L.cls === 'area' && ++na > 2) { L.el.style.display = 'none'; if (L.ld) L.ld.style.display = 'none'; cand.splice(i--, 1); } } }   // v53: no celular, fora da planta, só as 2 áreas mais perto do centro
   const compact = plan && w < 560, lc = $('#labels'); if (lc.classList.contains('compact') !== compact) { lc.classList.toggle('compact', compact); labels.forEach(L => { if (L.cls === 'area' || L.cls === 'rn') L.w = 0; }); }
   const PRIP = { q: 1, area: 2, rn: 3, lote: 4, rua: 5 }, pr = L => plan ? (L.cls === 'rn' && L.alts && L.alts.length <= 6 ? 1.5 : PRIP[L.cls]) : L.pri;   // rua curta (poucos lugares) entra antes das áreas
   cand.sort((a, b) => (a.L.lot === selected ? -1 : 0) - (b.L.lot === selected ? -1 : 0) || pr(a.L) - pr(b.L) || a.dist - b.dist);
   const placed = [], names = [];
   const cr = canvas.getBoundingClientRect();   // painéis da interface e a etiqueta do lote também contam como ocupados
-  ['#tip', '#brand', '#filters', '#search', '#views', '#sun', '#legend', '#seal', '#compass', '#card', '#fpbar'].forEach(q => { const e = $(q); if (!e || e.hidden || !e.offsetParent) return; const r = e.getBoundingClientRect(); if (r.width) placed.push([r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]); });
+  ['#tip', '#brand', '#m-find', '#m-filt', '#m-info', '#m-hint', '#filters', '#search', '#views', '#sun', '#legend', '#seal', '#compass', '#card', '#fpbar'].forEach(q => { const e = $(q); if (!e || e.hidden || !e.offsetParent) return; const r = e.getBoundingClientRect(); if (r.width) placed.push([r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]); });
   const hit = (r, list) => list.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
   const free = r => !(r[0] < 0 || r[1] < 0 || r[2] > w || r[3] > h || hit(r, placed));
   // lugares dos números dos lotes: as áreas e os nomes de rua evitam cobri-los quando há outra posição livre
@@ -3781,7 +3823,16 @@ $('#t-prev').onclick = () => { if (tourOn) tourGo(tourOn.i - 1, false); };
 $('#t-play').onclick = () => { const T = tourOn; if (!T) return; T.play = !T.play; $('#t-play').textContent = T.play ? 'Pausar' : 'Continuar'; clearTimeout(T.timer); if (T.play && T.i < TOUR[T.id].length - 1) tourGo(T.i + 1, true); };
 $('#c-fp').onclick = enterFP; $('#fp-exit').onclick = exitFP;
 $('#c-copy').onclick = async () => { const url = location.href.split('#')[0] + '#' + selected; try { await navigator.clipboard.writeText(url); $('#c-copy').textContent = 'Link copiado'; } catch (e) { $('#c-copy').textContent = url; } setTimeout(() => $('#c-copy').textContent = 'Copiar link do lote', 2200); };
-document.querySelectorAll('.chip').forEach(b => b.onclick = () => applyFilter(b.dataset.f));
+document.querySelectorAll('.chip').forEach(b => b.onclick = () => { applyFilter(b.dataset.f); if (MOBUI()) document.body.classList.remove('m-f'); });
+/* v53: celular limpo: cada painel abre quando tocado e um fecha o outro */
+{ const B = document.body, tog = (c, on) => { ['m-f', 'm-s', 'm-i', 'm-sun'].forEach(k => { if (k !== c) B.classList.remove(k); }); B.classList.toggle(c, on); poke(); };
+  $('#m-find').onclick = () => { tog('m-s'); if (B.classList.contains('m-s')) setTimeout(() => $('#q').focus(), 50); };
+  $('#m-filt').onclick = () => tog('m-f'); $('#m-info').onclick = () => tog('m-i'); $('#v-sol').onclick = () => tog('m-sun');
+  $('#c-more').onclick = () => { const on = $('#card').classList.toggle('full'); $('#c-more').textContent = on ? 'Menos detalhes' : 'Mais detalhes'; $('#c-more').setAttribute('aria-expanded', String(on)); };
+  new MutationObserver(() => { const on = !$('#card').hidden; B.classList.toggle('card-on', on); if (on) { $('#card').classList.remove('full'); $('#c-more').textContent = 'Mais detalhes'; ['m-f', 'm-s', 'm-i', 'm-sun'].forEach(k => B.classList.remove(k)); } }).observe($('#card'), { attributes: true, attributeFilter: ['hidden'] });
+  canvas.addEventListener('pointerdown', () => { if (MOBUI()) ['m-f', 'm-s', 'm-i'].forEach(k => B.classList.remove(k)); $('#m-hint').classList.remove('on'); });
+  if (MOBUI()) { const sh = { 'v-casas': 'Casas', 'v-geral': 'Geral' }; for (const [id, t] of Object.entries(sh)) { const sp = $('#' + id + ' span'); if (sp) sp.textContent = t; }
+    const wait = setInterval(() => { if ($('#loading').hidden || getComputedStyle($('#loading')).opacity === '0') { clearInterval(wait); setTimeout(() => { if (!selected) { $('#m-hint').classList.add('on'); setTimeout(() => $('#m-hint').classList.remove('on'), 5000); } }, 1200); } }, 500); } }
 $('#search').addEventListener('submit', e => { e.preventDefault(); let v = $('#q').value.trim().toUpperCase().replace(/\s+/g, ''); const m = v.match(/^([A-D])-?0?(\d{1,2})$/); if (m) v = m[1] + '-' + m[2].padStart(2, '0');
   if (!select(v)) { $('#q').value = ''; $('#q').placeholder = 'Não achei. Ex.: A-05'; } else $('#q').blur(); });
 let exI = -1; $('#v-casas').onclick = () => { if (!EXEMPLOS.length) return; if (!built) setBuilt(true); if (fpMode) leaveImm(); exI = (exI + 1) % EXEMPLOS.length; select(EXEMPLOS[exI]); };
