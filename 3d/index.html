@@ -1019,7 +1019,8 @@ function natTrees() {   // v48: copas em 3D só onde a imagem de satélite de 2 
   const tg = new THREE.CylinderGeometry(0.16, 0.26, 1, LITE ? 5 : 7, 1, true); tg.translate(0, 0.5, 0);
   const tk = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ color: 0x5a4b3c, roughness: 1 }), TK.length);
   TK.forEach(([x, y, rad], n) => { const hh = 2.2 + rad * 0.55, w = 0.8 + rad * 0.12; p3.set(x, H(x, y) - 0.2, -y); M.compose(p3, qq.identity(), s3.set(w, hh, w)); tk.setMatrixAt(n, M); });
-  const G = new THREE.Group(); G.add(im, tk); G.userData.natTrees = list.length; return G;
+  const G = new THREE.Group(); G.add(im, tk); G.userData.natTrees = list.length; if (LOWGPU) G.visible = false;   // v51: placa integrada: fora do muro fica só a imagem de satélite
+  return G;
 }
 function natGround(mat, inner) {
   const N0 = natSetup(), prev = mat.onBeforeCompile, ang = Math.atan2(730, 553);   // sulcos paralelos à estrada de terra junto ao muro (OSM)
@@ -1444,7 +1445,7 @@ function gsLoadAll() {
   return Promise.all(files.map(({ f }) => fetch('splat/' + f.replace(/\.txt$/, '.bin')).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(b => new Uint8Array(b))))
   .then(bufs => {
     // v51: orçamento por aparelho. Mantém os pontos que mais aparecem (opacos e grandes); some primeiro a poeira fina e quase transparente
-    const all = bufs.reduce((a, b) => a + b.length, 0) / 20 | 0, BUDGET = isMobile ? 450000 : LOWGPU ? 650000 : 1250000;
+    const all = bufs.reduce((a, b) => a + b.length, 0) / 20 | 0, BUDGET = isMobile ? 450000 : LOWGPU ? 560000 : 1250000;
     let thr = -1e9; if (all > BUDGET) { const smp = []; const step = Math.max(1, Math.floor(all / 120000)); let gi = 0;
       bufs.forEach(u8 => { const cnt = u8.length / 20 | 0; for (let s = 0; s < cnt; s++, gi++) if (gi % step === 0) smp.push(gsImp(u8, s * 20)); });
       smp.sort((a, b) => a - b); thr = smp[Math.min(smp.length - 1, Math.floor(smp.length * (1 - BUDGET / all)))]; }
@@ -3707,7 +3708,7 @@ let POST = null;
 function postInit() {
   const w = renderer.domElement.width, h = renderer.domElement.height;
   if (!Q.alta || Q.hdrFail || GS.on) {   // v51: com o splat ligado a oclusão de contato nunca roda; o alvo leve de 8 bits basta e pesa a metade   // v16 leve: sem oclusão de contato; a cor já sai com tonemapping e sRGB, 8 bits bastam (metade da memória do alvo HDR)
-    const rt = new THREE.WebGLRenderTarget(w, h, { samples: isMobile ? 2 : 4 }); rt.isXRRenderTarget = true; rt.texture.colorSpace = THREE.SRGBColorSpace; rt.texture.internalFormat = 'RGBA8';   // RGBA8 explícito: o three resolve o MSAA de alvo XR em formato linear
+    const rt = new THREE.WebGLRenderTarget(w, h, { samples: LOWGPU ? 2 : 4 }); rt.isXRRenderTarget = true; rt.texture.colorSpace = THREE.SRGBColorSpace; rt.texture.internalFormat = 'RGBA8';   // RGBA8 explícito: o three resolve o MSAA de alvo XR em formato linear
     const grade = new ShaderPass(GRADE); grade.renderToScreen = true; POST = { rt, grade, leve: true }; return; }
   const dt = new THREE.DepthTexture(w, h);
   const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture: dt });
