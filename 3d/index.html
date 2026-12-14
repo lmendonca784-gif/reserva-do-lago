@@ -172,6 +172,11 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
 }
 /* v53: celular limpo. Uma barra fina em cima (nome + busca + filtro + avisos), uma barra de ícones embaixo, o resto abre quando tocado */
 .mob,#m-hint,#views #v-sol,#card #c-more{display:none}
+#m-rot{display:none;position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;width:52px;height:52px;border-radius:50%;border:0;align-items:center;justify-content:center;flex-direction:column;gap:2px;font:600 9.5px/1 inherit;color:#1f3d2e;background:rgba(252,251,248,.94);box-shadow:0 2px 12px rgba(0,0,0,.2);cursor:pointer}
+#m-rot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#m-rot.on{background:#1f3d2e;color:#fff}
+@media (pointer: coarse){#m-rot{display:flex}}
+body.fp #m-rot,body.tour #m-rot{display:none}
 @media (max-width:760px){
   #top{align-items:center;gap:6px}
   #brand{padding:8px 12px;margin-right:auto}#brand p{display:none}#brand h1{font-size:16px}
@@ -254,6 +259,7 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
   <div id="fp-hint" class="glass" aria-hidden="true">Arraste para olhar em volta</div>
 
   <div id="bottom">
+    <button id="m-rot" type="button" aria-pressed="false" aria-label="Girar com um dedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg><span>Girar</span></button>
     <div id="views" class="glass" role="group" aria-label="Vistas">
       <button id="v-casas" class="built"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Casas de exemplo</span></button>
       <button id="v-geral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Visão geral</span></button>
@@ -417,6 +423,19 @@ controls.addEventListener('change', () => {   // alvo sempre no chão e dentro d
 });
 controls.maxPolarAngle = 1.48; controls.minDistance = 12; controls.maxDistance = 1800;
 controls.screenSpacePanning = false; controls.zoomToCursor = true;
+/* v55: celular. Botão "Girar": um dedo passa a girar e inclinar a vista (qualquer ângulo); tocar de novo volta a mover o mapa.
+   Com dois dedos: pinça aproxima, torcer os dedos gira em volta do ponto, arrastar os dois para cima/baixo inclina. */
+let rotMode = false;
+function setRotMode(on) { rotMode = on; const b = $('#m-rot'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#m-rot span').textContent = on ? 'Mover' : 'Girar';
+  let busy = false; try { busy = fpMode || !!tourOn; } catch (e) {} if (!busy) controls.touches.ONE = on ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN; }
+$('#m-rot').onclick = () => setRotMode(!rotMode);
+{ let ang = null; const Yax = new THREE.Vector3(0, 1, 0), off = new THREE.Vector3();
+  const a2 = e => Math.atan2(e.touches[1].clientY - e.touches[0].clientY, e.touches[1].clientX - e.touches[0].clientX);
+  canvas.addEventListener('touchstart', e => { ang = e.touches.length === 2 ? a2(e) : null; }, { passive: true });
+  canvas.addEventListener('touchend', e => { ang = e.touches.length === 2 ? a2(e) : null; }, { passive: true });
+  canvas.addEventListener('touchmove', e => { if (e.touches.length !== 2 || ang === null) return; let busy = false; try { busy = fpMode || !!tourOn; } catch (x) {} const a = a2(e); let d = a - ang; ang = a;
+    if (busy) return; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 0.002) return;
+    off.subVectors(camera.position, controls.target).applyAxisAngle(Yax, -d); camera.position.copy(controls.target).add(off); controls.update(); poke(400); }, { passive: true }); }
 
 /* céu físico + sol */
 const sky = new Sky(); sky.scale.setScalar(20000); scene.add(sky);
@@ -425,7 +444,8 @@ const hemi = new THREE.HemisphereLight(0xdfe9f3, 0x5b5140, 0.55); scene.add(hemi
 // v15: luz do céu que vem de cima (zênite), sem sombra: o céu ilumina o chão, os telhados e o alto das copas; parede vertical não recebe (razão sol/sombra da fachada e cor da parede ao sol iguais à v14)
 const skyFill = new THREE.DirectionalLight(0xdfe9f3, 0); skyFill.position.set(0, 1, 0); scene.add(skyFill);
 const sunL = new THREE.DirectionalLight(0xfff1dc, 3.2); sunL.castShadow = true;
-let SM = Q.alta ? 4096 : isMobile ? 1024 : 2048;   // v53: sombra de 1024 no celular sunL.shadow.mapSize.set(SM, SM);
+let SM = Q.alta ? 4096 : isMobile ? 1024 : 2048;   // v53: sombra de 1024 no celular
+sunL.shadow.mapSize.set(SM, SM);   // v55: esta linha estava presa no comentário acima (sombra caía para 512 px)
 Object.assign(sunL.shadow.camera, { left: -330, right: 330, top: 330, bottom: -330, near: 10, far: 2200 });
 sunL.shadow.camera.updateProjectionMatrix(); sunL.shadow.bias = -0.0002; sunL.shadow.normalBias = 0.05;
 sunL.shadow.camera.layers.enable(1);   // camada 1: só projeta sombra (copa de longe por trás da copa de perto)
@@ -1570,7 +1590,8 @@ function gsMaskLots() {   // v41: lote com casa de exemplo = jardim da maquete (
 }
 // v42: árvore por árvore (medida no splat): tronco nítido do chão até entrar na copa, grossura pelo tamanho da copa; copa baixa (arbusto) sem tronco
 function gsTrunks(skipLots) {
-  const TK = (SPLAT_ZONAS.meta.tk || []).filter(t => t[4] >= 2.8 && !ruaMask().has(t[0], t[1]) && !skipLots.some(P => pip(P, t[0], t[1])));   // v54: sem as árvores antigas das calçadas if (!GS.mesh) return;
+  const TK = (SPLAT_ZONAS.meta.tk || []).filter(t => t[4] >= 2.8 && !ruaMask().has(t[0], t[1]) && !skipLots.some(P => pip(P, t[0], t[1])));   // v54: sem as árvores antigas das calçadas
+  if (!GS.mesh) return;
   if (GS.trunks) { GS.mesh.remove(GS.trunks); GS.trunks.geometry.dispose(); }
   const geo = new THREE.CylinderGeometry(0.62, 1, 1, 9, 4, true); geo.translate(0, 0.5, 0);
   { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), a = Math.atan2(pa.getZ(i), pa.getX(i)); const w = 1 + 0.07 * Math.sin(a * 3 + y * 5) + (y < 0.08 ? 0.35 * (1 - y / 0.08) : 0); pa.setX(i, pa.getX(i) * w); pa.setZ(i, pa.getZ(i) * w); } geo.computeVertexNormals(); }   // casca irregular e raiz alargada
@@ -1615,6 +1636,19 @@ function gsTrunks(skipLots) {
     PT.forEach(([x, y, gz, b0, top, cr], i) => { ci.setMatrixAt(i, m4.compose(new THREE.Vector3(x, gz + (b0 + top) / 2, -y), q.identity(), new THREE.Vector3(cr * 0.95, (top - b0) / 2, cr * 0.95))); });
     ci.castShadow = true; ci.frustumCulled = false; ci.userData.gsSplat = 1; ci.name = 'copas-sombra'; GS.crowns = ci; GS.mesh.add(ci); }
 }
+function gsFloaters(T, n) {
+  // v55: sem copa velha de rua e sem folha solta. Toda gaussiana alta precisa estar na copa de um tronco que ficou ou numa mata contínua
+  const M = ruaMask(), all = SPLAT_ZONAS.meta.tk || [], rem = all.filter(t => M.has(t[0], t[1])), kp = all.filter(t => !M.has(t[0], t[1])), C = 2, W = 400, ix = v => Math.floor(v / C) + 200;
+  const den = new Float32Array(W * W), near = new Map(), k4 = (x, y) => (Math.floor(x / 4) + 1000) * 4096 + Math.floor(y / 4) + 1000;
+  for (let i = 0; i < n; i++) { const t = i * 16; if (T[t + 7] === 0) continue; const x = T[t], y = -T[t + 2]; if (T[t + 1] - surfH(x, y) < 0.8) continue; const a = ix(x), b = ix(y); if (a >= 0 && a < W && b >= 0 && b < W) den[a * W + b]++; }
+  const box = new Float32Array(W * W), R = 3; for (let a = 0; a < W; a++) for (let b = 0; b < W; b++) { let s = 0; for (let u = -R; u < R; u++) for (let v = -R; v < R; v++) { const p = a + u, q = b + v; if (p >= 0 && p < W && q >= 0 && q < W) s += den[p * W + q]; } box[a * W + b] = s; }
+  kp.forEach(t => { const r = t[5] + 0.8; for (let x = t[0] - r; x <= t[0] + r + 4; x += 4) for (let y = t[1] - r; y <= t[1] + r + 4; y += 4) { const k = k4(x, y); let L = near.get(k); if (!L) near.set(k, L = []); L.push(t); } });
+  const thr = 700 * n / 800000;
+  return (x, y, z) => { const h = z - surfH(x, y); if (h < 0.6) return false;
+    for (const t of rem) if (Math.abs(x - t[0]) < t[5] + 2 && Math.abs(y - t[1]) < t[5] + 2 && Math.hypot(x - t[0], y - t[1]) < t[5] + 2) return true;
+    if (h < 0.8) return false; const L = near.get(k4(x, y)); if (L) for (const t of L) if (Math.hypot(x - t[0], y - t[1]) < t[5] + 0.8) return false;
+    const a = ix(x), b = ix(y); return !(a >= 0 && a < W && b >= 0 && b < W) || box[a * W + b] < thr; };
+}
 function gsCutHouses() {
   if (!GS.tex) return; const T = GS.tex, n = GS.n; gsMaskLots();
   const inLot = HOUSEOCC.map(b => SITE.lots.find(l => l.id === b.id)).filter(Boolean).map(l => l.p).concat([LAZER.ring]);   // v52: tira do splat o que sobrou da casa antiga na área de lazer
@@ -1622,8 +1656,8 @@ function gsCutHouses() {
   if (!built || !HOUSEOCC.length) { gsTrunks([]); GS.dt.needsUpdate = true; return; }
   const B = HOUSEOCC.map(b => ({ b, s: Math.sin(b.a), c: Math.cos(b.a) })), E = [];
   HOUSEOCC.forEach(b => { const l = SITE.lots.find(l => l.id === b.id); if (l) { const P = l.p; for (let i = 0; i < P.length; i++) E.push([P[i], P[(i + 1) % P.length]]); } });
-  const cut = [];
-  for (let i = 0; i < n; i++) { const t = i * 16, x = T[t], z = T[t + 1], y = -T[t + 2]; if (T[t + 7] === 0) continue; let kill = false; const sg = Math.sqrt(Math.max(T[t + 8], T[t + 11], T[t + 13])), up = z - surfH(x, y) > 0.12 || sg > 0.08, rr = 0.4 + 2.5 * sg;   // gaussiana grande ou acima do chão perto da parede = borrão
+  const cut = [], FL = gsFloaters(T, n);   // v55: folhas soltas (restos das copas antigas das ruas e tufos isolados sem tronco)
+  for (let i = 0; i < n; i++) { const t = i * 16, x = T[t], z = T[t + 1], y = -T[t + 2]; if (T[t + 7] === 0) continue; let kill = FL(x, y, z); const sg = Math.sqrt(Math.max(T[t + 8], T[t + 11], T[t + 13])), up = z - surfH(x, y) > 0.12 || sg > 0.08, rr = 0.4 + 2.5 * sg;   // gaussiana grande ou acima do chão perto da parede = borrão
     for (const { b, s, c } of B) { const qx = x - b.cx, qy = y - b.cy; if (Math.abs(qx) > 40 || Math.abs(qy) > 40) continue; const u = s * qx - c * qy, v = -c * qx - s * qy;
       if (u > b.u0 && u < b.u1 && v > b.v0 && v < b.v1) { kill = true; break; }
       if (up && u > b.u0 - rr && u < b.u1 + rr && v > b.v0 - rr && v < b.v1 + rr) { kill = true; break; } }
@@ -2021,9 +2055,10 @@ let fence = null, pin = null, fencePulse = 0;
 /* v54: árvores das calçadas replantadas: uma em cada divisa de lotes e a cada ~10 m nas testadas longas, a 0,7 m da guia,
    fora de esquinas, postes, placas e portaria; uma espécie por rua (copa, cor e altura padronizadas). Espécies ilustrativas. */
 const RUA_ARV = [[-27.01,-48.86,2],[-31.78,-55.13,2],[-36.56,-61.39,2],[-50.54,-73.77,0],[-59.31,-78.59,0],[-68.07,-83.4,0],[-76.84,-88.21,0],[-85.98,-93.23,0],[-105.91,-93.91,0],[-109.16,-102.52,0],[-98.04,-112.46,0],[-95.82,-119.43,0],[-93.46,-129.15,0],[22.82,16.71,2],[17.97,10.32,2],[13.08,3.87,2],[28.01,29.15,0],[32.0,48.75,0],[33.99,58.55,0],[37.97,78.15,0],[39.96,87.95,0],[44.75,106.84,1],[-77.62,-146.97,0],[-80.2,-140.89,0],[-78.09,-132.98,2],[-69.27,-121.42,2],[-63.21,-113.47,2],[-57.14,-105.52,2],[-51.08,-97.57,2],[-45.01,-89.62,2],[-38.95,-81.67,2],[-32.88,-73.72,2],[-26.82,-65.77,2],[-20.75,-57.82,2],[-14.69,-49.86,2],[12.81,-32.8,1],[17.73,-26.34,1],[22.01,-1.77,2],[28.08,6.18,2],[34.14,14.13,2],[46.27,30.04,2],[52.34,37.98,2],[64.47,53.88,2],[70.53,61.84,2],[82.66,77.74,2],[88.73,85.68,2],[100.86,101.59,2],[76.57,105.04,1],[81.92,94.26,2],[50.93,89.72,0],[52.84,99.04,0],[55.9,104.5,1],[61.48,107.35,1],[69.24,77.28,2],[64.0,70.41,2],[58.77,63.55,2],[53.45,56.6,2],[45.0,60.33,0],[46.98,70.28,0],[48.96,80.0,0]];
-const RUA_SP = [ { R: 2.1, H: 2.7, tr: 2.3, cor: 0x3f6230 },    // copa redonda e densa (tipo oiti)
-                 { R: 1.75, H: 2.5, tr: 2.1, cor: 0x5a7d3a },   // copa mais leve e clara (tipo resedá)
-                 { R: 1.95, H: 2.4, tr: 2.4, cor: 0x4c6d35 } ]; // copa larga (tipo ipê)
+/* v55: árvore real (Jacarandá da Poly Haven, CC0, 3,8 milhões de triângulos) vista por "impostor octaédrico":
+   64 fotos da árvore em volta do hemisfério (arv/jacaranda_a = cor, _n = normal), e cada árvore da rua é um único quadrado que escolhe
+   e mistura as 4 fotos mais próximas do ângulo da câmera. Visual do modelo completo, custo de 2 triângulos por árvore. */
+const IMP = { c: [-0.7117, 9.5878, -0.3765], R: 13.668, N: 8, H: 19.47 };
 let RUA_MASK = null;   // máscara de rua+calçada (2 px por metro): o splat não desenha copa ali (as árvores antigas eram tortas e fora de alinhamento)
 function ruaMask() {
   if (RUA_MASK) return RUA_MASK; const x0 = -150, y0 = -230, W = 340, H = 520, k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d');
@@ -2032,23 +2067,54 @@ function ruaMask() {
   const d = g.getImageData(0, 0, c.width, c.height).data, m = new Uint8Array(c.width * c.height); for (let i = 0; i < m.length; i++) m[i] = d[i * 4] > 128 ? 1 : 0;
   return (RUA_MASK = { has: (x, y) => { const i = Math.floor((x - x0) * k), j = Math.floor((y0 + H - y) * k); return i >= 0 && j >= 0 && i < c.width && j < c.height && m[j * c.width + i] === 1; } });
 }
+const IMP_GLSL = `
+uniform sampler2D impA, impN; uniform vec3 impC; uniform float impR, impNn;
+vec2 impEnc(vec3 v) { v /= (abs(v.x) + abs(v.y) + abs(v.z)); return vec2(v.x + v.z, v.x - v.z); }
+vec3 impDec(vec2 e) { float x = (e.x + e.y) * 0.5, z = (e.x - e.y) * 0.5; return normalize(vec3(x, 1.0 - abs(x) - abs(z), z)); }
+vec4 impSample(vec3 O, vec3 D, vec2 idx, out vec3 nrm) {
+  vec3 d = impDec(idx / (impNn - 1.0) * 2.0 - 1.0), r = normalize(cross(vec3(0.0, 1.0, 0.0), d)), u = cross(d, r);
+  float t = -dot(O, d) / dot(D, d); vec3 H = O + t * D; vec2 uv = vec2(dot(H, r), dot(H, u)) / (2.0 * impR) + 0.5;
+  nrm = vec3(0.0); if (uv.x < 0.002 || uv.y < 0.002 || uv.x > 0.998 || uv.y > 0.998) return vec4(0.0);
+  vec2 a = (idx + uv) / impNn; nrm = texture2D(impN, a).xyz * 2.0 - 1.0; return texture2D(impA, a); }
+vec4 impColor(vec3 O, vec3 P, out vec3 nL) {
+  vec3 D = normalize(P - O), v = normalize(vec3(O.x, max(O.y, 0.0), O.z)); vec2 g = (impEnc(v) * 0.5 + 0.5) * (impNn - 1.0), i0 = clamp(floor(g), 0.0, impNn - 2.0), f = clamp(g - i0, 0.0, 1.0);
+  vec4 acc = vec4(0.0); nL = vec3(0.0); vec3 n;
+  for (int k = 0; k < 4; k++) { vec2 o = vec2(float(k & 1), float(k >> 1)); float w = mix(1.0 - f.x, f.x, o.x) * mix(1.0 - f.y, f.y, o.y); if (w < 0.001) continue;
+    vec4 c = impSample(O, D, i0 + o, n); acc += vec4(c.rgb * c.a, c.a) * w; nL += n * c.a * w; }
+  nL = normalize(nL + vec3(0.0, 1e-4, 0.0)); return vec4(acc.rgb / max(acc.a, 1e-4), acc.a); }`;
+const IMP_VERT = `
+  mat3 im3 = mat3(instanceMatrix); float isc = length(im3[0]); vec3 cW = (modelMatrix * instanceMatrix * vec4(impC, 1.0)).xyz;
+  vec3 rW = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), uW = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  vCL = transpose(im3) * (cameraPosition - cW) / (isc * isc);
+  vec3 bb = transpose(im3) * (rW * position.x + uW * position.y) / isc * (2.0 * impR);
+  transformed = impC + bb + normalize(vCL) * impR * 0.45; vPL = transformed - impC; vRot = im3 / isc;`;
+function impMat() {
+  const L = new THREE.TextureLoader(), tA = L.load('arv/jacaranda_a.webp', () => poke && poke(300)), tN = L.load('arv/jacaranda_n.webp', () => poke && poke(300));
+  tA.colorSpace = THREE.SRGBColorSpace; [tA, tN].forEach(t => { t.anisotropy = 4; t.generateMipmaps = true; });
+  const U = { impA: { value: tA }, impN: { value: tN }, impC: { value: new THREE.Vector3(...IMP.c) }, impR: { value: IMP.R }, impNn: { value: IMP.N } };
+  const vHead = 'varying vec3 vCL; varying vec3 vPL; varying mat3 vRot;\nuniform vec3 impC; uniform float impR;\n';
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.35, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = vHead + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + IMP_VERT);
+    sh.fragmentShader = 'varying vec3 vCL; varying vec3 vPL; varying mat3 vRot;\n' + IMP_GLSL + '\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', 'vec3 impNL; vec4 impc = impColor(vCL, vPL, impNL); diffuseColor = vec4(impc.rgb * 1.4, impc.a);')
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize((viewMatrix * vec4(vRot * impNL, 0.0)).xyz);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.2;'); };   // folha deixa passar luz: lado da sombra não fica preto
+  m.customProgramCacheKey = () => 'imp55';
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = vHead + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + IMP_VERT);
+    sh.fragmentShader = 'varying vec3 vCL; varying vec3 vPL; varying mat3 vRot;\n' + IMP_GLSL + '\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n vec3 impNL; if (impColor(vCL, vPL, impNL).a < 0.5) discard;'); };
+  d.customProgramCacheKey = () => 'imp55d';
+  return { m, d };
+}
 function ruaArvores() {
-  const G = c46PlantGeo(), g = new THREE.Group(); g.name = 'arvores-rua'; const n = RUA_ARV.length, r = rng(5454), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), c = new THREE.Color();
-  const tg = new THREE.CylinderGeometry(0.62, 1, 1, 8, 3, true); tg.translate(0, 0.5, 0);
-  const bark = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95 });
-  const tr = new THREE.InstancedMesh(tg, bark, n), br = new THREE.InstancedMesh(tg, bark, n * 4);
-  const sh = new THREE.InstancedMesh(G.tree, new THREE.MeshStandardMaterial({ map: G.T.sprig, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.8 }), n * 2);
-  const co = new THREE.InstancedMesh(G.treeCore, new THREE.MeshStandardMaterial({ roughness: 0.95 }), n), Yv = new THREE.Vector3(0, 1, 0), dv = new THREE.Vector3();
-  let nb = 0, ns = 0;
-  RUA_ARV.forEach(([x, y, k], i) => { const S = RUA_SP[k], f = 0.95 + r() * 0.1, gy = surfH(x, y), th = S.tr * f, cy = gy + th + S.H * 0.42 * f, yaw = r() * 6.283;
-    q.setFromEuler(e.set(0, yaw, 0)); m4.compose(new THREE.Vector3(x, gy - 0.05, -y), q, sc.set(0.14, th + 0.6, 0.14)); tr.setMatrixAt(i, m4);
-    for (let b = 0; b < 4; b++) { const a = yaw + b * 1.571 + (r() - 0.5) * 0.4, el = 0.85; dv.set(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)).normalize(); q.setFromUnitVectors(Yv, dv);
-      m4.compose(new THREE.Vector3(x, gy + th - 0.15, -y), q, sc.set(0.06, S.R * 0.75, 0.06)); br.setMatrixAt(nb++, m4); }
-    c.set(S.cor).offsetHSL((r() - 0.5) * 0.02, (r() - 0.5) * 0.05, (r() - 0.5) * 0.04);
-    q.setFromEuler(e.set(0, yaw, 0)); m4.compose(new THREE.Vector3(x, cy, -y), q, sc.set(S.R * f, S.H * 0.5 * f, S.R * f)); sh.setMatrixAt(ns, m4); sh.setColorAt(ns++, c);
-    q.setFromEuler(e.set(0, yaw + 1.3, 0)); m4.compose(new THREE.Vector3(x, cy + 0.05, -y), q, sc.set(S.R * f * 0.82, S.H * 0.45 * f, S.R * f * 0.82)); sh.setMatrixAt(ns, m4); sh.setColorAt(ns++, c.clone().multiplyScalar(0.9));   // segunda casca por dentro: copa cheia
-    m4.compose(new THREE.Vector3(x, cy, -y), q, sc.set(S.R * f * 0.78, S.H * 0.4 * f, S.R * f * 0.78)); co.setMatrixAt(i, m4); co.setColorAt(i, c.clone().multiplyScalar(0.62)); });
-  [tr, br, sh, co].forEach((m, k) => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m); });
+  const g = new THREE.Group(); g.name = 'arvores-rua'; const n = RUA_ARV.length, r = rng(5454), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3();
+  const { m, d } = impMat(), im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, n); im.customDepthMaterial = d;
+  RUA_ARV.forEach(([x, y], i) => { const s = (6.6 + r() * 0.9) / IMP.H, gy = surfH(x, y);   // 6,6 a 7,5 m de altura (ilustrativo)
+    q.setFromEuler(e.set(0, r() * 6.283, 0)); m4.compose(new THREE.Vector3(x, gy - 0.08, -y), q, sc.set(s, s, s)); im.setMatrixAt(i, m4); });
+  im.castShadow = true; im.receiveShadow = false; im.frustumCulled = false; im.name = 'jacarandas'; g.add(im);
   return g;
 }
 /* v52: área de lazer da Quadra D (ilustrativa): piso de pavers, quadra poliesportiva cercada, salão de festas com varanda e parquinho */
@@ -3803,7 +3869,7 @@ function enterFP() {
 }
 function exitFP() {
   document.body.classList.remove('fp'); clearTimeout(fpHintT); $('#fp-hint').classList.remove('on'); fpImm = false; fpFree = 0;
-  fpMode = false; controls.minDistance = 12; controls.maxPolarAngle = 1.48; controls.enablePan = true; controls.enableZoom = true; controls.mouseButtons = { ...NAV.MOUSE }; controls.touches = { ...NAV.TOUCH }; $('#fpbar').hidden = true;
+  fpMode = false; controls.minDistance = 12; controls.maxPolarAngle = 1.48; controls.enablePan = true; controls.enableZoom = true; controls.mouseButtons = { ...NAV.MOUSE }; controls.touches = { ...NAV.TOUCH }; if (rotMode) controls.touches.ONE = THREE.TOUCH.ROTATE; $('#fpbar').hidden = true;
   if (fpMarks) { scene.remove(fpMarks); fpMarks = null; } lotMeshes.forEach(m => { m.visible = true; }); if (fence) fence.visible = true;
   resize(); if (saved) flyTo(saved[0], saved[1]); if (selected) { $('#card').hidden = false; if (pin) pin.visible = true; }
 }
@@ -4042,6 +4108,11 @@ function poke(ms = 400, sh = false) { wake = Math.max(wake, performance.now() + 
 ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => poke(600), { passive: true, capture: true }));
 ['click', 'input', 'change', 'keyup', 'pointerup', 'touchend', 'hashchange'].forEach(ev => addEventListener(ev, () => poke(900, true), { passive: true, capture: true }));
 document.addEventListener('visibilitychange', () => poke(500, true));
+/* v55: imagem nítida parada. Enquanto mexe, a resolução de movimento (fluida); 0,25 s depois de parar, redesenha na resolução cheia da tela
+   (até 2× no celular, 1,75× no computador). Era o "pixelado" do celular: ficava sempre em 1,1× ou menos. */
+const restDpr = () => Math.max(dprMax(), Math.min(devicePixelRatio, isMobile ? 2 : 1.75));
+let sharpOn = false, lastMoveT = 0;
+function setDpr(v) { if (Math.abs(renderer.getPixelRatio() - v) > 0.01) { renderer.setPixelRatio(v); resize(); } }
 function adapt(now) {   // modo leve: se o aparelho não segura ~30 quadros/s, baixa a resolução em degraus (até 60%); volta a subir quando sobra folga
   const dt = now - lastDraw; lastDraw = now; if (dt > 250) return; frameEma += (dt - frameEma) * 0.1;
   if (!Q.adapt) return;   // v51: resolução adaptativa também no computador
@@ -4053,6 +4124,8 @@ function adapt(now) {   // modo leve: se o aparelho não segura ~30 quadros/s, b
 function loop(now) {
   const animOn = !!anim; if (anim) anim(now);
   const moved = controls.update();
+  if (animOn || moved || dragging) { lastMoveT = now; if (sharpOn) { sharpOn = false; setDpr(dprMax() * Q.scale); } }
+  else if (!sharpOn && now - lastMoveT > 250) { sharpOn = true; setDpr(restDpr()); wake = Math.max(wake, now + 60); lastDraw = 0; }
   const pulse = fence && now < fencePulse;
   if (!(animOn || moved || pulse || now < wake)) { lastDraw = 0; return; }
   fenceMat.uniforms.t.value = pulse ? clock.getElapsedTime() : 0.14;   // fora do pulso: opacidade fixa (~0,65 no pé)
@@ -4063,9 +4136,9 @@ function loop(now) {
   LINEU.pxk.value = 2 * Math.tan(camera.fov * Math.PI / 360) / canvas.height;
   treeLOD(); fitShadow();
   if (renderer.shadowMap.needsUpdate) sinceShadow = 0; else if (++sinceShadow > 90) renderer.shadowMap.needsUpdate = true;   // garantia: no máximo ~1,5 s de sombra velha com a cena em movimento
-  renderSafe(); updateLabels(); adapt(now);
+  renderSafe(); updateLabels(); if (!sharpOn) adapt(now); else lastDraw = 0;
 }
 $('#qual').value = Q.alta ? 'alta' : 'leve'; $('#qual').onchange = e => setQuality(e.target.value === 'alta');
-window.__rdl = { THREE, GS, surfH, renderer, scene, camera, controls, Q, poke, renderSafe, get post() { return POST; } };   // diagnóstico
+window.__rdl = { THREE, GS, surfH, renderer, scene, camera, controls, Q, poke, renderSafe, ruaMask, get SZ() { return typeof SPLAT_ZONAS !== "undefined" ? SPLAT_ZONAS : null; }, get post() { return POST; } };   // diagnóstico
 build().catch(e => fail(e.message));
 </script>
