@@ -172,11 +172,12 @@ body.tour #top,body.tour #bottom,body.tour #card,body.tour #compass,body.tour #s
 }
 /* v53: celular limpo. Uma barra fina em cima (nome + busca + filtro + avisos), uma barra de ícones embaixo, o resto abre quando tocado */
 .mob,#m-hint,#views #v-sol,#card #c-more{display:none}
-#m-rot{display:none;position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;width:52px;height:52px;border-radius:50%;border:0;align-items:center;justify-content:center;flex-direction:column;gap:2px;font:600 9.5px/1 inherit;color:#1f3d2e;background:rgba(252,251,248,.94);box-shadow:0 2px 12px rgba(0,0,0,.2);cursor:pointer}
-#m-rot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#m-rot.on{background:#1f3d2e;color:#fff}
-@media (pointer: coarse){#m-rot{display:flex}}
-body.fp #m-rot,body.tour #m-rot{display:none}
+#zoomb{display:none;position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(252,251,248,.95);box-shadow:0 2px 12px rgba(0,0,0,.2)}
+#zoomb button{width:52px;height:52px;border:0;background:transparent;font:500 30px/1 inherit;color:#1f3d2e;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#zoomb button:active{background:#1f3d2e;color:#fff}
+#zoomb button+button{border-top:1px solid rgba(31,61,46,.15)}
+@media (pointer: coarse){#zoomb{display:flex}}
+body.card-on #zoomb,body.fp #zoomb,body.tour #zoomb{display:none}
 @media (max-width:760px){
   #top{align-items:center;gap:6px}
   #brand{padding:8px 12px;margin-right:auto}#brand p{display:none}#brand h1{font-size:16px}
@@ -215,7 +216,7 @@ body.fp #m-rot,body.tour #m-rot{display:none}
   <canvas id="c" tabindex="0" aria-label="Mapa 3D do loteamento Reserva do Lago"></canvas>
   <div id="labels"></div>
   <div id="tip" class="glass" hidden></div>
-  <div id="m-hint" class="glass" aria-hidden="true">Toque num lote para ver área, valor e WhatsApp</div>
+  <div id="m-hint" class="glass" aria-hidden="true">Arraste para girar · toque num lote para ver detalhes</div>
 
   <div id="top">
     <div id="brand" class="glass"><h1>Reserva do Lago</h1><p>Ituverava · SP · 54 lotes de 250 a 573 m² · área de lazer</p></div>
@@ -259,7 +260,7 @@ body.fp #m-rot,body.tour #m-rot{display:none}
   <div id="fp-hint" class="glass" aria-hidden="true">Arraste para olhar em volta</div>
 
   <div id="bottom">
-    <button id="m-rot" type="button" aria-pressed="false" aria-label="Girar com um dedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg><span>Girar</span></button>
+        <div id="zoomb" aria-label="Aproximar e afastar"><button id="z-in" type="button" aria-label="Aproximar">+</button><button id="z-out" type="button" aria-label="Afastar">−</button></div>
     <div id="views" class="glass" role="group" aria-label="Vistas">
       <button id="v-casas" class="built"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Casas de exemplo</span></button>
       <button id="v-geral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Visão geral</span></button>
@@ -394,7 +395,7 @@ const Q = (() => { let q = null, fixo = false; try { const u = new URLSearchPara
   if (q !== 'leve' && q !== 'alta') { try { q = localStorage.getItem('rdl-qualidade'); } catch (e) {} }
   return { alta: !LOWGPU, adapt: !fixo, scale: 1 }; })();   // v40: sempre no máximo (pedido do Lucas); celular continua na montagem leve
 const LITE = isMobile || !Q.alta;   // v16: no modo leve o computador usa a mesma montagem do celular (terreno, mata do entorno, texturas), que já roda liso
-const dprMax = () => Q.alta ? Math.min(devicePixelRatio, isMobile ? 1.3 : 1.5) : Math.min(devicePixelRatio, isMobile ? 1.1 : 1.25);   // v51: telas retina não precisam do dobro de pixels para o 3D
+const dprMax = () => Q.alta ? Math.min(devicePixelRatio, isMobile ? 1.3 : 1.5) : Math.min(devicePixelRatio, isMobile ? 1.5 : 1.25);   // v56: celular 1,1→1,5 em movimento (estava pixelado). v51: telas retina não precisam do dobro de pixels para o 3D
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });   // a cena vai sempre para um alvo com MSAA próprio (ver pós)
 renderer.setPixelRatio(dprMax());
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -407,7 +408,7 @@ const maxTex = renderer.capabilities.maxTextureSize;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.3, 24000);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.enableDamping = true; controls.dampingFactor = isMobile ? 0.14 : 0.08;   // v56: no celular o embalo acaba antes e a imagem nítida volta logo
 let dragging = false; controls.addEventListener('start', () => { dragging = true; }); controls.addEventListener('end', () => { dragging = false; setTimeout(() => typeof poke === 'function' && poke(300), 0); });
 const MOBUI = () => innerWidth <= 760;   // v53: interface limpa do celular (mesmo corte do CSS)
 /* v54: navegação de mapa. Computador: segurar o botão esquerdo e arrastar move o mapa; botão direito (ou Ctrl/Shift + esquerdo) gira e inclina;
@@ -423,19 +424,14 @@ controls.addEventListener('change', () => {   // alvo sempre no chão e dentro d
 });
 controls.maxPolarAngle = 1.48; controls.minDistance = 12; controls.maxDistance = 1800;
 controls.screenSpacePanning = false; controls.zoomToCursor = true;
-/* v55: celular. Botão "Girar": um dedo passa a girar e inclinar a vista (qualquer ângulo); tocar de novo volta a mover o mapa.
-   Com dois dedos: pinça aproxima, torcer os dedos gira em volta do ponto, arrastar os dois para cima/baixo inclina. */
-let rotMode = false;
-function setRotMode(on) { rotMode = on; const b = $('#m-rot'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#m-rot span').textContent = on ? 'Mover' : 'Girar';
-  let busy = false; try { busy = fpMode || !!tourOn; } catch (e) {} if (!busy) controls.touches.ONE = on ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN; }
-$('#m-rot').onclick = () => setRotMode(!rotMode);
-{ let ang = null; const Yax = new THREE.Vector3(0, 1, 0), off = new THREE.Vector3();
-  const a2 = e => Math.atan2(e.touches[1].clientY - e.touches[0].clientY, e.touches[1].clientX - e.touches[0].clientX);
-  canvas.addEventListener('touchstart', e => { ang = e.touches.length === 2 ? a2(e) : null; }, { passive: true });
-  canvas.addEventListener('touchend', e => { ang = e.touches.length === 2 ? a2(e) : null; }, { passive: true });
-  canvas.addEventListener('touchmove', e => { if (e.touches.length !== 2 || ang === null) return; let busy = false; try { busy = fpMode || !!tourOn; } catch (x) {} const a = a2(e); let d = a - ang; ang = a;
-    if (busy) return; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 0.002) return;
-    off.subVectors(camera.position, controls.target).applyAxisAngle(Yax, -d); camera.position.copy(controls.target).add(off); controls.update(); poke(400); }, { passive: true }); }
+/* v56: celular com um dedo só (pedido do Lucas): arrastar um dedo gira e inclina a vista; botões + e − aproximam e afastam;
+   dois toques num ponto levam a câmera até ele. A pinça continua funcionando, mas não é preciso. */
+let rotMode = true;
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { dragging = false; }, { passive: true })); addEventListener('touchend', e => { if (!e.touches.length) dragging = false; }, { passive: true });   // garante a imagem nítida depois de soltar
+NAV.TOUCH.ONE = THREE.TOUCH.ROTATE; NAV.TOUCH.TWO = THREE.TOUCH.DOLLY_PAN; controls.touches = { ...NAV.TOUCH };
+function zoomBtn(f) { let busy = false; try { busy = fpMode || !!tourOn; } catch (e) {} if (busy) return; const t = controls.target, off = camera.position.clone().sub(t), L = off.length();
+  const nl = THREE.MathUtils.clamp(L * f, controls.minDistance, controls.maxDistance); flyTo(t.clone().add(off.multiplyScalar(nl / L)), t.clone(), 450); }
+$('#z-in').onclick = () => zoomBtn(0.55); $('#z-out').onclick = () => zoomBtn(1.8);
 
 /* céu físico + sol */
 const sky = new Sky(); sky.scale.setScalar(20000); scene.add(sky);
@@ -525,7 +521,7 @@ function noiseTile(size, base, vary, seed, specks = 0) {
    Georreferenciado pelas coordenadas do DWG (SIRGAS 2000 / UTM 23S). Dentro do perímetro vale só o projeto.
    Árvores e casas do entorno são representações colocadas onde o uso do solo indica mata ou área urbana. */
 let SAT = null;
-const loadImg = (b64, type) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = /^ent\//.test(b64) ? (isMobile && /near\.jpg$/.test(b64) ? 'ent/near_m.jpg' : b64) : `data:image/${type};base64,` + b64; });   // v54: satélite em arquivo (menor e em paralelo); no celular, a versão de 2048 px
+const loadImg = (b64, type) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = /^ent\//.test(b64) ? b64 : `data:image/${type};base64,` + b64; });   // v54: satélite em arquivo (menor e em paralelo); no celular, a versão de 2048 px
 function noiseF(n, cells, r) {   // ruído de valor periódico (n x n)
   const g = new Float32Array(cells * cells).map(() => r()), out = new Float32Array(n * n);
   for (let y = 0; y < n; y++) { const fy = y / n * cells, y0 = fy | 0, ty = fy - y0, sy = ty * ty * (3 - 2 * ty), r0 = (y0 % cells) * cells, r1 = ((y0 + 1) % cells) * cells;
@@ -540,7 +536,7 @@ async function loadSat() {
   g6.drawImage(ni, 0, 0, 640, 640); const col = g6.getImageData(0, 0, 640, 640).data.slice();
   g6.clearRect(0, 0, 640, 640); g6.drawImage(li, 0, 0); const cls = g6.getImageData(0, 0, 640, 640).data.slice();
   // textura próxima: imagem suavizada + detalhe por classe de uso do solo (borda irregular, sem blocos de 10 m)
-  const N = ENT.hires ? (isMobile ? 2048 : ni.naturalWidth || 3200) : LITE ? 1024 : 2048, cn = document.createElement('canvas'); cn.width = cn.height = N; const g = cn.getContext('2d', { willReadFrequently: true });
+  const N = ENT.hires ? (ni.naturalWidth || 3200) : LITE ? 1024 : 2048, cn = document.createElement('canvas'); cn.width = cn.height = N; const g = cn.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(ni, 0, 0, N, N);
   if (!ENT.hires) {   // v19: com a imagem de 2 m (CBERS-4A) não precisa do detalhe sintético por classe
   const im = g.getImageData(0, 0, N, N), d = im.data, r = rng(55), k = 640 / N, T2 = noiseF(256, 96, r), T1 = noiseF(256, 20, r), J = new Float32Array(4096).map(() => r() - 0.5);
@@ -4110,21 +4106,22 @@ function poke(ms = 400, sh = false) { wake = Math.max(wake, performance.now() + 
 document.addEventListener('visibilitychange', () => poke(500, true));
 /* v55: imagem nítida parada. Enquanto mexe, a resolução de movimento (fluida); 0,25 s depois de parar, redesenha na resolução cheia da tela
    (até 2× no celular, 1,75× no computador). Era o "pixelado" do celular: ficava sempre em 1,1× ou menos. */
-const restDpr = () => Math.max(dprMax(), Math.min(devicePixelRatio, isMobile ? 2 : 1.75));
-let sharpOn = false, lastMoveT = 0;
+const restDpr = () => Math.max(dprMax(), Math.min(devicePixelRatio, isMobile ? 2.5 : 1.75));
+let sharpOn = false, lastMoveT = 0; const PREVC = new THREE.Vector3(), PREVQ = new THREE.Quaternion();
 function setDpr(v) { if (Math.abs(renderer.getPixelRatio() - v) > 0.01) { renderer.setPixelRatio(v); resize(); } }
 function adapt(now) {   // modo leve: se o aparelho não segura ~30 quadros/s, baixa a resolução em degraus (até 60%); volta a subir quando sobra folga
   const dt = now - lastDraw; lastDraw = now; if (dt > 250) return; frameEma += (dt - frameEma) * 0.1;
   if (!Q.adapt) return;   // v51: resolução adaptativa também no computador
   const SLOW = isMobile ? 34 : 24, FAST = isMobile ? 21 : 17.5;
-  if (frameEma > SLOW) { fastN = 0; if (++slowN > 20 && Q.scale > 0.61) { Q.scale = Math.max(0.6, Q.scale * 0.85); slowN = 0; frameEma = 24; renderer.setPixelRatio(dprMax() * Q.scale); resize(); } }
+  if (frameEma > SLOW) { fastN = 0; if (++slowN > 20 && Q.scale > (isMobile ? 0.76 : 0.61)) { Q.scale = Math.max(isMobile ? 0.75 : 0.6, Q.scale * 0.85); slowN = 0; frameEma = 24; renderer.setPixelRatio(dprMax() * Q.scale); resize(); } }
   else if (frameEma < FAST) { slowN = 0; if (++fastN > 120 && Q.scale < 1) { Q.scale = Math.min(1, Q.scale / 0.85); fastN = 0; frameEma = 24; renderer.setPixelRatio(dprMax() * Q.scale); resize(); } }
   else { slowN = Math.max(0, slowN - 1); fastN = Math.max(0, fastN - 1); }
 }
 function loop(now) {
   const animOn = !!anim; if (anim) anim(now);
   const moved = controls.update();
-  if (animOn || moved || dragging) { lastMoveT = now; if (sharpOn) { sharpOn = false; setDpr(dprMax() * Q.scale); } }
+  const dist = camera.position.distanceTo(controls.target), realMove = moved && (camera.position.distanceToSquared(PREVC) > (2e-4 * dist) ** 2 || 1 - Math.abs(camera.quaternion.dot(PREVQ)) > 1e-8); PREVC.copy(camera.position); PREVQ.copy(camera.quaternion);   // o amortecimento deixa um resto de movimento invisível por vários segundos
+  if (animOn || realMove || dragging) { lastMoveT = now; if (sharpOn) { sharpOn = false; setDpr(dprMax() * Q.scale); } }
   else if (!sharpOn && now - lastMoveT > 250) { sharpOn = true; setDpr(restDpr()); wake = Math.max(wake, now + 60); lastDraw = 0; }
   const pulse = fence && now < fencePulse;
   if (!(animOn || moved || pulse || now < wake)) { lastDraw = 0; return; }
@@ -4139,6 +4136,6 @@ function loop(now) {
   renderSafe(); updateLabels(); if (!sharpOn) adapt(now); else lastDraw = 0;
 }
 $('#qual').value = Q.alta ? 'alta' : 'leve'; $('#qual').onchange = e => setQuality(e.target.value === 'alta');
-window.__rdl = { THREE, GS, surfH, renderer, scene, camera, controls, Q, poke, renderSafe, ruaMask, get SZ() { return typeof SPLAT_ZONAS !== "undefined" ? SPLAT_ZONAS : null; }, get post() { return POST; } };   // diagnóstico
+window.__rdl = { THREE, GS, surfH, renderer, scene, camera, controls, Q, poke, renderSafe, ruaMask, get SZ() { return typeof SPLAT_ZONAS !== "undefined" ? SPLAT_ZONAS : null; }, get post() { return POST; }, get dbg() { return { sharpOn, lastMoveT, dragging, anim: !!anim, now: performance.now() }; } };   // diagnóstico
 build().catch(e => fail(e.message));
 </script>
